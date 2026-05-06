@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hirap"
+version = "0.1.0"
+description = "HiRAP: Hierarchical Reinforcement Learning for Adaptive RAG under Resource Constraints"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Anonymous", email = "anonymous@example.com"},
+]
+keywords = ["rag", "reinforcement-learning", "retrieval-augmented-generation", "llm"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "torch>=2.1.0",
+    "transformers>=4.40.0",
+    "accelerate>=0.28.0",
+    "deepspeed>=0.14.0",
+    "datasets>=2.18.0",
+    "vllm>=0.4.0",
+    "sentence-transformers>=2.6.0",
+    "faiss-cpu>=1.7.4",
+    "rouge-score>=0.1.2",
+    "nltk>=3.8.0",
+    "pyyaml>=6.0",
+    "omegaconf>=2.3.0",
+    "tqdm>=4.66.0",
+    "numpy>=1.26.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+    "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "ruff>=0.3.0", "wandb>=0.16.0"]
+
+[project.scripts]
+hirap-generate = "hirap.training.generate_sft_data:main"
+hirap-sft = "hirap.training.sft_train:main"
+hirap-rl = "hirap.training.grpo_train:main"
+hirap-eval = "hirap.evaluation.evaluate:main"
+hirap-serve = "hirap.retrieval.serve:main"
+hirap-data = "hirap.data.download_datasets:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,140 @@
+# HiRAP Default Configuration
+# Retrieval as Planning: Hierarchical RL for Adaptive RAG
+
+# === Base Model ===
+model:
+  name: "Qwen/Qwen2.5-7B-Instruct"
+  max_context_length: 8192
+  inference_temperature: 0.1
+  rollout_temperature: 0.7
+
+# === Teacher Model (for SFT data generation) ===
+teacher:
+  name: "Qwen/Qwen2.5-72B-Instruct"
+  temperature: 0.7
+  max_new_tokens: 2048
+
+# === Phase 1: SFT Warm-up ===
+sft:
+  data_path: "data/sft_trajectories"
+  num_trajectories: 50000
+  raw_trajectories: 76000  # before filtering
+  epochs: 3
+  learning_rate: 2.0e-5
+  batch_size: 128
+  warmup_ratio: 0.05
+  weight_decay: 0.01
+  scheduler: "cosine"
+  max_seq_length: 8192
+  gradient_accumulation_steps: 8
+
+# === Phase 2: Constrained Hierarchical RL (GRPO) ===
+rl:
+  algorithm: "grpo"
+  group_size: 8
+  policy_lr: 1.0e-6
+  lagrange_lr: 5.0e-3
+  discount_factor: 0.99
+  kl_penalty_coeff: 0.01
+  training_iterations: 2000
+  rollout_batch_size: 64
+  max_episode_steps: 15
+  gradient_accumulation_steps: 4
+  save_interval: 200
+  eval_interval: 100
+
+# === Reward Weights ===
+reward:
+  correctness_weight: 0.5  # w_c
+  faithfulness_weight: 0.3  # w_f
+  completeness_weight: 0.2  # w_p
+
+# === Constraint Thresholds ===
+constraints:
+  retrieval_budget: 5  # B
+  latency_limit: 8.0  # L_max (seconds)
+  token_budget: 12000  # N_max (tokens)
+
+# === Cognitive State Tracker ===
+state_tracker:
+  uncertainty_samples: 3  # M
+  sampling_temperature: 0.8
+  similarity_function: "rouge_l"
+  nli_model: "microsoft/deberta-v3-large"
+  consistency_threshold: -0.1  # tau_phi
+
+# === Retrieval ===
+retrieval:
+  dense_retriever: "BAAI/bge-large-en-v1.5"
+  web_retriever: "bing"  # or "serper"
+  passages_per_call: 5
+  max_passage_length: 256  # tokens
+  corpus_path: "data/corpus"
+  index_path: "data/index"
+
+# === Action Space ===
+actions:
+  strategies:  # A_h (meta-policy)
+    - "direct"
+    - "single"
+    - "multi_hop"
+    - "decompose"
+  tactics:  # A_l (tactical policy)
+    - "rewrite"
+    - "retrieve"
+    - "compress"
+    - "resolve"
+    - "generate"
+    - "stop"
+  retrieve_sources:
+    - "doc"
+    - "web"
+
+# === Evaluation ===
+evaluation:
+  datasets:
+    - name: "nq"
+      split: "test"
+      size: 3610
+    - name: "triviaqa"
+      split: "test"
+      size: 11313
+    - name: "hotpotqa"
+      split: "dev"
+      size: 7405
+    - name: "musique"
+      split: "dev"
+      size: 2417
+    - name: "2wikimhqa"
+      split: "dev"
+      size: 12576
+    - name: "frames"
+      split: "test"
+      size: 824
+    - name: "bamboogle"
+      split: "test"
+      size: 125
+    - name: "freshqa"
+      split: "full"
+      size: 600
+  metrics:
+    - "em"
+    - "f1"
+    - "attribution"
+    - "retrieval_count"
+    - "token_consumption"
+    - "latency"
+  pareto_budgets: [1, 2, 3, 5, 8]
+
+# === DeepSpeed ===
+deepspeed:
+  stage: 2  # ZeRO-2
+  offload_optimizer: false
+  offload_param: false
+
+# === Paths ===
+paths:
+  output_dir: "outputs"
+  checkpoint_dir: "checkpoints"
+  log_dir: "logs"
+  data_dir: "data"

@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Data & models (large files)
+data/corpus/
+data/index/
+data/eval/
+data/train/
+models/
+outputs/
+checkpoints/
+*.faiss
+*.bin
+*.safetensors
+*.pt
+*.pth
+
+# Logs
+*.log
+wandb/
+logs/
+
+# Credentials & config
+.env
+config.ini
+
+# OS
+.DS_Store
+Thumbs.db

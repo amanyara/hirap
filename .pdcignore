@@ -1,0 +1,14 @@
+# .env 包含敏感信息
+.env
+config.ini
+*.log
+__pycache__/
+*.pyc
+.cache/
+output/
+outputs/
+checkpoints/
+data/corpus/
+data/index/
+*.faiss
+wandb/
